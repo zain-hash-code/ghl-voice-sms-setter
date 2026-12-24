@@ -1,0 +1,10 @@
+[project]
+name = "ghl-voice-sms-setter"
+version = "1.0.0"
+description = "AI appointment setter for GoHighLevel: texts and calls share one memory, and a booking stops the next call."
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
