@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Setter: conversations</title>
+<link rel="icon" href="/static/icon.svg">
+<style>
+@font-face{font-family:Schibsted;src:url(/static/fonts/schibsted-grotesk-latin-400-normal.woff2);font-weight:400;font-display:swap}
+@font-face{font-family:Schibsted;src:url(/static/fonts/schibsted-grotesk-latin-500-normal.woff2);font-weight:500;font-display:swap}
+@font-face{font-family:Schibsted;src:url(/static/fonts/schibsted-grotesk-latin-600-normal.woff2);font-weight:600;font-display:swap}
+@font-face{font-family:Schibsted;src:url(/static/fonts/schibsted-grotesk-latin-700-normal.woff2);font-weight:700;font-display:swap}
+@font-face{font-family:SplineMono;src:url(/static/fonts/spline-sans-mono-latin-400-normal.woff2);font-weight:400;font-display:swap}
+:root{--ink:#14213d;--soft:#54617c;--line:#cfd7e3;--bg:#e6ebf2;--panel:#f6f8fb;--white:#fff;--ai:#1d4ed8;--ai-bg:#dbe6ff;--stop:#b42318;--stop-bg:#fde7e4;--good:#14694a;--good-bg:#d9f0e5;--wait:#8a5300;--wait-bg:#fdeccb}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;font:400 15px/1.45 Schibsted,system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ai);outline-offset:2px}
+.app{height:100dvh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:28px;padding:14px 24px;background:var(--ink);color:#fff}
+header h1{font-size:18px;font-weight:700;margin:0;letter-spacing:-.01em}
+nav{display:flex;gap:4px}
+nav button{background:none;border:0;color:#c3cde0;padding:8px 14px;border-radius:7px;font-weight:500}
+nav button:hover{color:#fff}
+nav button[aria-selected=true]{background:#2b3a5e;color:#fff}
+.mode{margin-left:auto;color:#c3cde0;font-size:13.5px}
+.notice{background:var(--stop-bg);color:var(--stop);padding:10px 24px;display:flex;gap:14px;align-items:center;font-weight:500}
+.notice:empty{display:none}
+.notice button,.quiet{background:#fff;border:1px solid currentColor;border-radius:7px;padding:5px 12px;font-weight:600}
+.cols{flex:1;display:grid;grid-template-columns:290px minmax(0,1fr) 340px;min-height:0}
+.list,.facts{background:var(--panel);overflow:auto;min-height:0}
+.list{border-right:1px solid var(--line)}
+.facts{border-left:1px solid var(--line);padding:22px}
+.item{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:14px 20px}
+.item:hover{background:#eef2f8}
+.item[aria-current=true]{background:#fff;box-shadow:inset 4px 0 0 var(--ai)}
+.item b{font-weight:600;display:block}
+.item p{margin:2px 0 0;color:var(--soft);font-size:13.5px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.tag{display:inline-block;font-size:12.5px;font-weight:600;border-radius:5px;padding:2px 8px;margin-top:7px}
+.t-stop{background:var(--stop-bg);color:var(--stop)}.t-good{background:var(--good-bg);color:var(--good)}.t-wait{background:var(--wait-bg);color:var(--wait)}
+.talk{display:grid;grid-template-rows:auto 1fr auto;min-height:0;min-width:0}
+.who{padding:18px 32px 14px;border-bottom:1px solid var(--line)}
+.who h2{margin:0;font-size:22px;font-weight:600;letter-spacing:-.015em}
+.who p{margin:2px 0 0;color:var(--soft)}
+.thread{overflow:auto;padding:24px 32px 32px;min-height:0}
+.thread ol{list-style:none;margin:0 auto;padding:0;max-width:720px}
+.turn{display:flex;flex-direction:column;margin:0 0 12px;align-items:flex-start}
+.turn.us{align-items:flex-end}
+.bubble{max-width:78%;padding:10px 14px;border-radius:14px 14px 14px 4px;background:var(--white);overflow-wrap:anywhere}
+.us .bubble{background:var(--ai);color:#fff;border-radius:14px 14px 4px 14px}
+.person .bubble{background:var(--ink)}
+.meta{font:400 12px/1.4 SplineMono,monospace;color:var(--soft);margin-top:4px}
+.call{background:var(--ai-bg);border-radius:12px;padding:16px 18px 6px;margin:20px 0}
+.call h3{margin:0 0 12px;font-size:14.5px;font-weight:600;display:flex;gap:10px;align-items:center}
+.wave{display:flex;gap:2px;align-items:center;height:18px}.wave i{width:3px;border-radius:2px;background:var(--ai)}
+.call .bubble{background:#fff;color:var(--ink);border-radius:10px;max-width:86%}
+.call .us .bubble{background:#c1d3ff}
+.call .event::before,.call .event::after{background:#a9c0f5}
+.cut{color:var(--stop);font-weight:600;font-size:13px;margin-top:3px}
+.event{display:flex;align-items:center;gap:14px;margin:16px 0;color:var(--soft);font-size:14px}
+.event::before,.event::after{content:"";flex:1;height:1px;background:var(--line)}
+.event span{max-width:78%;text-align:center}
+.event.stop{color:var(--stop);font-weight:600}.event.stop::before,.event.stop::after{height:2px;background:var(--stop)}
+.event.good{color:var(--good);font-weight:600}
+.compose{display:flex;gap:10px;padding:14px 32px;border-top:1px solid var(--line);background:var(--panel)}
+.compose input{flex:1;min-width:0;padding:11px 14px;border:1px solid #9aa7bd;border-radius:9px;background:#fff}
+.primary{background:var(--ai);color:#fff;border:0;border-radius:9px;padding:11px 20px;font-weight:600}
+.primary:disabled{opacity:.55;cursor:default}
+.facts section{margin-bottom:28px}
+.facts h3{font-size:14px;font-weight:600;color:var(--soft);margin:0 0 8px}
+.facts .big{font-size:20px;font-weight:600;letter-spacing:-.01em;line-height:1.25;margin:0}
+.facts p{margin:4px 0 0}
+.muted{color:var(--soft)}
+table{width:100%;border-collapse:collapse}td{padding:6px 0;border-bottom:1px solid var(--line)}td:last-child{text-align:right}
+tr:last-child td{border:0;font-weight:700}
+.checks{list-style:none;margin:0;padding:0}.checks li{padding:7px 0 7px 26px;position:relative;border-bottom:1px solid var(--line)}
+.checks li::before{content:"✓";position:absolute;left:2px;color:var(--good);font-weight:700}.checks li.no::before{content:"✕";color:var(--stop)}
+.empty{padding:40px 32px;color:var(--soft)}
+.back{display:none}
+@media(max-width:1080px){.cols{grid-template-columns:250px minmax(0,1fr)}.facts{grid-column:1/-1;border:0;border-top:1px solid var(--line);max-height:38dvh;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 28px}}
+@media(max-width:720px){header{flex-wrap:wrap;gap:8px 16px;padding:12px 16px}.mode{margin:0;width:100%}.app{height:auto;min-height:100dvh}.cols{display:block}.cols.open .list{display:none}.cols:not(.open) .talk,.cols:not(.open) .facts{display:none}.list{border:0}.facts{max-height:none;display:block}.who,.thread,.compose{padding-left:16px;padding-right:16px}.bubble{max-width:88%}.back{display:inline-block;margin-bottom:8px;background:none;border:0;padding:4px 0;color:var(--ai);font-weight:600}}
+@media(prefers-reduced-motion:no-preference){.thread{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1 id="biz">Setter</h1>
+    <nav role="tablist"><button role="tab" id="tab-live" aria-selected="true">Conversations</button><button role="tab" id="tab-tests" aria-selected="false">Client tests</button></nav>
+    <div class="mode" id="mode"></div>
+  </header>
+  <div class="notice" id="notice" role="status"></div>
+  <div class="cols" id="cols">
+    <div class="list" id="list"></div>
+    <div class="talk"><div class="who" id="who"></div><div class="thread" id="thread" tabindex="0" aria-label="Conversation"></div><form class="compose" id="compose" hidden><input id="msg" aria-label="Text as the lead" placeholder="Text as the lead, e.g. Can I do Tuesday at 11am?" autocomplete="off" maxlength="600"><button class="primary">Send text</button></form></div>
+    <div class="facts" id="facts"></div>
+  </div>
+</div>
+<script>
+const $=id=>document.getElementById(id), el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+let view='live',tz='America/New_York',current=null,tests=null,testKey=null,demo=false,last='';
+const api=async(u,b)=>{const r=await fetch(u,b===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json','X-Requested-With':'setter'},body:JSON.stringify(b)});if(!r.ok)throw new Error((await r.json().catch(()=>({}))).detail||'Request failed ('+r.status+')');return r.json()};
+const when=(s,o={weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})=>new Date(s).toLocaleString('en-US',{timeZone:tz,...o});
+const money=n=>'$'+n.toFixed(n<.1?3:2);
+const EVENTS={booked:d=>['good','Booked: '+d],rescheduled:d=>['good','Moved: '+d],cancelled:d=>['','Cancelled: '+d],callback_queued:d=>['','AI call queued for '+d],callback_stopped:d=>['stop','AI call stopped. '+d],handoff:()=>['stop','Handed to a person. The AI is silent.'],opted_out:()=>['stop','Opted out. No more texts or calls.'],takeover:d=>['stop',d],call_missed:d=>['',d],callback_delayed:()=>['','Call postponed: GoHighLevel could not be checked'],send_failed:()=>['stop','A text may not have been sent. Check GoHighLevel.'],resumed:d=>['',d],ai_silent:d=>['','AI did not reply. '+d]};
+function thread(d){
+  const items=[...d.turns.map((t,i)=>({at:t.at,k:t.role==='lead'?0:2,n:i,turn:t})),...d.audit.filter(a=>EVENTS[a.event]).map((a,i)=>({at:a.at,k:1,n:i,event:a}))].sort((a,b)=>new Date(a.at)-new Date(b.at)||a.k-b.k||a.n-b.n);
+  const ol=el('ol');let call=null;
+  const id=t=>t&&t.channel==='voice'?t.ext_id.split(':')[0]:null;
+  for(const[i,it]of items.entries()){
+    if(it.event){const[c,x]=EVENTS[it.event.event](it.event.detail);const li=el('li','event '+c);li.append(el('span','',x));const next=items.slice(i+1).find(o=>o.turn);if(call&&next&&id(next.turn)===call.dataset.id){const dv=el('div','event '+c);dv.append(...li.childNodes);call.append(dv)}else{ol.append(li);call=null}continue}
+    const t=it.turn,row=el(t.channel==='voice'?'div':'li','turn '+(t.role==='lead'?'':'us')+(t.role==='person'?' person':''));
+    row.append(el('div','bubble',t.text));
+    if(t.interrupted)row.append(el('div','cut','Interrupted by the lead'));
+    if(t.channel==='voice'){
+      if(!call||call.dataset.id!==id(t)){call=el('li','call');call.dataset.id=id(t);const h=el('h3');const w=el('span','wave');w.setAttribute('aria-hidden','true');for(const v of[7,14,18,10,16,6,12]){const i=el('i');i.style.height=v+'px';w.append(i)}h.append(w,el('span','','Phone call, '+when(t.at)));call.append(h);ol.append(call)}
+      call.append(row);
+    }else{call=null;row.append(el('div','meta',(t.role==='person'?'Team member, ':'')+when(t.at)));ol.append(row)}
+  }
+  return ol.children.length?ol:el('p','empty','No messages yet.');
+}
+function facts(d,checks){
+  const f=document.createDocumentFragment(),sec=(h,...n)=>{const s=el('section');s.append(el('h3','',h),...n);f.append(s)};
+  if(checks){const u=el('ul','checks');for(const c of checks)u.append(el('li',c.ok?'':'no',c.what));sec('What this test checks',u)}
+  const live=d.appointments.filter(a=>a.status!=='cancelled');
+  if(d.crm_error)sec('Calendar',el('p','muted',d.crm_error));
+  else if(live.length)sec('Calendar',...live.flatMap(a=>[el('p','big',when(a.start,{weekday:'long',month:'long',day:'numeric'})),el('p','',when(a.start,{hour:'numeric',minute:'2-digit'})+', '+a.title)]));
+  else sec('Calendar',el('p','muted',d.appointments.length?'The appointment was cancelled.':'Nothing booked yet.'));
+  if(d.callbacks.length){const c=d.callbacks[d.callbacks.length>1&&checks?d.callbacks.length-1:0];const S={queued:['t-wait','Queued'],dialing:['t-wait','On the phone'],done:['t-good','Call finished'],cancelled:['t-stop','Stopped'],failed:['t-stop','Failed']}[c.status];
+    const n=[el('span','tag '+S[0],S[1]),el('p','','Due '+when(c.due_at))];if(c.stop_reason)n.push(el('p','',c.stop_reason),el('p','muted','Stopped by: '+c.stopped_by));sec('AI call',...n)}
+  const t=el('table');for(const l of d.cost.lines){const r=el('tr');r.append(el('td','',l.kind+', '+(+l.quantity.toFixed(2)).toLocaleString()+' '+l.unit),el('td','',money(l.usd)));t.append(r)}
+  const r=el('tr');r.append(el('td','','Total'),el('td','',money(d.cost.total_usd)));t.append(r);
+  sec('Cost of this conversation',t,...(d.cost.lines.some(l=>l.estimated)?[el('p','muted','Includes estimates from the configured rates.')]:[]));
+  return f;
+}
+function show(head,sub,d,checks,extra){
+  const key=JSON.stringify([head,d]);if(key===last)return;last=key;
+  const b=el('button','back','Back to the list');b.type='button';b.onclick=()=>$('cols').classList.remove('open');
+  $('who').replaceChildren(b,el('h2','',head),el('p','',sub),...(extra?[extra]:[]));$('thread').replaceChildren(thread(d));$('facts').replaceChildren(facts(d,checks));$('thread').scrollTop=checks?0:1e9;
+}
+async function loadLive(){
+  const d=await api('/api/contacts');demo=d.mode.demo;tz=d.mode.timezone;$('biz').textContent=d.mode.business;
+  $('mode').textContent=demo?'Demo mode: local calendar, '+(d.mode.agent==='claude'?'Claude writes the texts':'scripted replies (no API key)')+', calls simulated':'Live: GoHighLevel, '+(d.mode.voice==='retell'?'Retell calls':'calls simulated')+', '+d.mode.agent;
+  const n=$('notice');n.replaceChildren();if(d.failed.length){const b=el('button','','Try again');b.onclick=async()=>{b.disabled=true;await api('/api/inbox/retry',{key:d.failed[0].key});setTimeout(refresh,900)};n.append(el('span','',d.failed.length+' message'+(d.failed.length>1?'s need':' needs')+' a person: '+d.failed[0].error),b)}
+  if(view!=='live')return;
+  if(!current&&d.contacts.length)current=d.contacts[0].contact_id;
+  $('list').replaceChildren(...d.contacts.map(c=>{const b=el('button','item');b.setAttribute('aria-current',c.contact_id===current);b.append(el('b','',c.name||c.phone||c.contact_id),el('p','',c.last_text||''));const s=c.opted_out?['t-stop','Opted out']:c.paused?['t-stop','With a person']:c.callback==='queued'?['t-wait','Call queued']:null;if(s)b.append(el('span','tag '+s[0],s[1]));b.onclick=()=>{current=c.contact_id;last='';$('cols').classList.add('open');refresh()};return b}));
+  if(!d.contacts.length){$('who').replaceChildren();$('facts').replaceChildren();$('thread').replaceChildren(el('p','empty','No conversations yet. They appear when the first text or call arrives.'));return}
+  const c=await api('/api/contacts/'+encodeURIComponent(current));if(view!=='live')return;let x=null;
+  if(c.contact.paused&&!c.contact.opted_out){x=el('button','quiet','Let the AI reply again');x.onclick=async()=>{await api('/api/contacts/'+encodeURIComponent(current)+'/resume',{});refresh()}}
+  show(c.contact.name||c.contact.phone,c.contact.phone||'',c,null,x);$('compose').hidden=!demo;
+}
+async function loadTests(){
+  $('compose').hidden=true;if(!tests){$('list').replaceChildren(el('p','empty','Running the tests…'));$('who').replaceChildren();$('thread').replaceChildren();$('facts').replaceChildren();tests=(await api('/api/tests',{})).tests;testKey=tests[0].key}
+  if(view!=='tests')return;
+  $('list').replaceChildren(...tests.map(t=>{const b=el('button','item');b.setAttribute('aria-current',t.key===testKey);b.append(el('b','',t.title),el('p','',t.story),el('span','tag '+(t.passed?'t-good':'t-stop'),t.passed?'Passed':'Failed'));b.onclick=()=>{testKey=t.key;last='';$('cols').classList.add('open');loadTests()};return b}));
+  const t=tests.find(x=>x.key===testKey);show(t.title,'Simulated phone line and calendar. The booking rules, call queue and checks are the real ones.',t,t.checks);
+}
+async function refresh(){try{await(view==='live'?loadLive():loadTests())}catch(e){$('notice').replaceChildren(el('span','','Could not load: '+e.message))}}
+for(const v of['live','tests'])$('tab-'+v).onclick=()=>{view=v;last='';for(const o of['live','tests'])$('tab-'+o).setAttribute('aria-selected',o===v);$('cols').classList.remove('open');if(v==='tests')tests=null;refresh()};
+$('compose').onsubmit=async e=>{e.preventDefault();const m=$('msg'),b=e.target.querySelector('button');if(!m.value.trim())return;b.disabled=true;try{await api('/api/demo/text',{contact_id:current,text:m.value});m.value=''}catch(x){$('notice').replaceChildren(el('span','',x.message))}b.disabled=false;m.focus();refresh()};
+refresh();setInterval(()=>{if(view==='live'&&!document.hidden)refresh()},4000);
+</script>
+</body>
+</html>
