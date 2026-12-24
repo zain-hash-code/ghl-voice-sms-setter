@@ -1,0 +1,287 @@
+[
+  {
+    "title": "Text to call, with memory",
+    "passed": true,
+    "checks": [
+      {
+        "what": "The text conversation turned into a phone call",
+        "ok": true
+      },
+      {
+        "what": "The voice agent was given the Thursday text",
+        "ok": true
+      },
+      {
+        "what": "The voice agent was given the application answers",
+        "ok": true
+      },
+      {
+        "what": "Booked on the open slot she agreed to",
+        "ok": true
+      }
+    ],
+    "cost": {
+      "lines": [
+        {
+          "kind": "Claude",
+          "unit": "tokens",
+          "quantity": 3513.0,
+          "usd": 0.00833,
+          "estimated": 1
+        },
+        {
+          "kind": "Phone call",
+          "unit": "minutes",
+          "quantity": 1.03,
+          "usd": 0.15396666666666667,
+          "estimated": 1
+        },
+        {
+          "kind": "Texts",
+          "unit": "segments",
+          "quantity": 4.0,
+          "usd": 0.0332,
+          "estimated": 1
+        }
+      ],
+      "total_usd": 0.1955
+    }
+  },
+  {
+    "title": "Interrupt the agent",
+    "passed": true,
+    "checks": [
+      {
+        "what": "The repeated booking request did not create a second appointment",
+        "ok": true
+      },
+      {
+        "what": "A second time was refused until the first one was moved",
+        "ok": true
+      },
+      {
+        "what": "The calendar shows only the new time, 3 PM",
+        "ok": true
+      },
+      {
+        "what": "The transcript marks where the agent was interrupted",
+        "ok": true
+      }
+    ],
+    "cost": {
+      "lines": [
+        {
+          "kind": "Claude",
+          "unit": "tokens",
+          "quantity": 1673.0,
+          "usd": 0.003866,
+          "estimated": 1
+        },
+        {
+          "kind": "Phone call",
+          "unit": "minutes",
+          "quantity": 0.8,
+          "usd": 0.1192,
+          "estimated": 1
+        },
+        {
+          "kind": "Texts",
+          "unit": "segments",
+          "quantity": 2.0,
+          "usd": 0.0166,
+          "estimated": 1
+        }
+      ],
+      "total_usd": 0.13967
+    }
+  },
+  {
+    "title": "Change the time",
+    "passed": true,
+    "checks": [
+      {
+        "what": "Booked by text for Tuesday at 11 AM",
+        "ok": true
+      },
+      {
+        "what": "A taken slot is not promised, and the old booking is kept",
+        "ok": true
+      },
+      {
+        "what": "Moved to Wednesday at 2:30 PM as the same appointment",
+        "ok": true
+      }
+    ],
+    "cost": {
+      "lines": [
+        {
+          "kind": "Claude",
+          "unit": "tokens",
+          "quantity": 5294.0,
+          "usd": 0.012539999999999999,
+          "estimated": 1
+        },
+        {
+          "kind": "Texts",
+          "unit": "segments",
+          "quantity": 6.0,
+          "usd": 0.0498,
+          "estimated": 1
+        }
+      ],
+      "total_usd": 0.06234
+    }
+  },
+  {
+    "title": "Book separately while a callback is queued",
+    "passed": true,
+    "checks": [
+      {
+        "what": "A callback was queued for Tuesday at 10 AM",
+        "ok": true
+      },
+      {
+        "what": "Booking on the website cancelled the callback",
+        "ok": true
+      },
+      {
+        "what": "The log says what stopped it",
+        "ok": true
+      },
+      {
+        "what": "No call was placed when the time came",
+        "ok": true
+      }
+    ],
+    "cost": {
+      "lines": [
+        {
+          "kind": "Claude",
+          "unit": "tokens",
+          "quantity": 1689.0,
+          "usd": 0.003962,
+          "estimated": 1
+        },
+        {
+          "kind": "Texts",
+          "unit": "segments",
+          "quantity": 2.0,
+          "usd": 0.0166,
+          "estimated": 1
+        }
+      ],
+      "total_usd": 0.02056
+    }
+  },
+  {
+    "title": "The same, but the webhook never arrives",
+    "passed": true,
+    "checks": [
+      {
+        "what": "Without the webhook the callback is still in the queue",
+        "ok": true
+      },
+      {
+        "what": "The check before dialling finds the booking and stops the call",
+        "ok": true
+      }
+    ],
+    "cost": {
+      "lines": [
+        {
+          "kind": "Claude",
+          "unit": "tokens",
+          "quantity": 1689.0,
+          "usd": 0.003962,
+          "estimated": 1
+        },
+        {
+          "kind": "Texts",
+          "unit": "segments",
+          "quantity": 2.0,
+          "usd": 0.0166,
+          "estimated": 1
+        }
+      ],
+      "total_usd": 0.02056
+    }
+  },
+  {
+    "title": "Ask for a person",
+    "passed": true,
+    "checks": [
+      {
+        "what": "The lead is told a person will reply",
+        "ok": true
+      },
+      {
+        "what": "The team was alerted and the contact is tagged in the CRM",
+        "ok": true
+      },
+      {
+        "what": "The queued AI call was stopped",
+        "ok": true
+      },
+      {
+        "what": "The AI stays silent after the handoff",
+        "ok": true
+      }
+    ],
+    "cost": {
+      "lines": [
+        {
+          "kind": "Claude",
+          "unit": "tokens",
+          "quantity": 3442.0,
+          "usd": 0.008084000000000001,
+          "estimated": 1
+        },
+        {
+          "kind": "Texts",
+          "unit": "segments",
+          "quantity": 5.0,
+          "usd": 0.0415,
+          "estimated": 1
+        }
+      ],
+      "total_usd": 0.04958
+    }
+  },
+  {
+    "title": "Opt out",
+    "passed": true,
+    "checks": [
+      {
+        "what": "The opt-out took effect at once, even with GoHighLevel down",
+        "ok": true
+      },
+      {
+        "what": "The queued call was stopped",
+        "ok": true
+      },
+      {
+        "what": "Nothing was sent after STOP",
+        "ok": true
+      }
+    ],
+    "cost": {
+      "lines": [
+        {
+          "kind": "Claude",
+          "unit": "tokens",
+          "quantity": 1689.0,
+          "usd": 0.003962,
+          "estimated": 1
+        },
+        {
+          "kind": "Texts",
+          "unit": "segments",
+          "quantity": 4.0,
+          "usd": 0.0332,
+          "estimated": 1
+        }
+      ],
+      "total_usd": 0.03716
+    }
+  }
+]
