@@ -1,0 +1,163 @@
+{
+  "name": "Setter: GHL texts and bookings",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ghl-setter",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "from-gohighlevel",
+      "name": "From GoHighLevel",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "6d0f4c1e-6a0c-4f7a-9d53-0c4b7a1f2e31",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "setterSecret01",
+          "name": "Setter webhook secret"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "service_url",
+              "value": "http://host.docker.internal:8010",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "service-address",
+      "name": "Service address",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// GoHighLevel workflow webhooks use different field names from its signed webhooks.\n// This turns both into the shape the service expects.\nconst b = $json.body ?? {};\nconst custom = b.customData ?? {};\nconst contactId = b.contact_id ?? b.contactId ?? custom.contact_id;\nconst locationId = b.location?.id ?? b.locationId ?? custom.location_id;\nconst cal = b.calendar ?? custom.calendar;\nif (!contactId) throw new Error('No contact id in the webhook. Check the GoHighLevel workflow step.');\n\nif (cal?.appointmentId ?? cal?.id) {\n  const start = cal.startTime ?? cal.start_time;\n  if (!start) throw new Error('The appointment has no start time.');\n  return [{ json: { type: 'AppointmentUpdate', locationId, webhookId: `${cal.appointmentId ?? cal.id}:${start}:${cal.status ?? cal.appoinmentStatus ?? ''}`,\n    appointment: { id: cal.appointmentId ?? cal.id, contactId, startTime: start, appointmentStatus: cal.status ?? cal.appoinmentStatus ?? 'confirmed' } } }];\n}\nconst text = b.message?.body ?? custom.message ?? '';\nif (!text.trim()) throw new Error('No message text in the webhook.');\nreturn [{ json: { type: 'InboundMessage', messageType: 'SMS', locationId, contactId, body: text,\n  messageId: b.message?.id ?? custom.message_id ?? `${$execution.id}` } }];"
+      },
+      "id": "read-the-webhook",
+      "name": "Read the webhook",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Service address').item.json.service_url }}/webhooks/ghl",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "send-to-the-setter",
+      "name": "Send to the setter",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "setterSecret01",
+          "name": "Setter webhook secret"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "answer-gohighlevel",
+      "name": "Answer GoHighLevel",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "From GoHighLevel": {
+      "main": [
+        [
+          {
+            "node": "Service address",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Service address": {
+      "main": [
+        [
+          {
+            "node": "Read the webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read the webhook": {
+      "main": [
+        [
+          {
+            "node": "Send to the setter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send to the setter": {
+      "main": [
+        [
+          {
+            "node": "Answer GoHighLevel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "id": "setterGhlIntake01"
+}
